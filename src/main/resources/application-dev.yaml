@@ -1,0 +1,14 @@
+server:
+  port: 9090
+
+spring:
+  application:
+    name: api-gateway
+
+jwt:
+  secret: dev-secret-key-for-development-environment-only-change-in-production
+
+services:
+  command-service: http://localhost:8081
+  query-service: http://localhost:8082
+  notification-service: http://localhost:8083

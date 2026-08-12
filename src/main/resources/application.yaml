@@ -1,0 +1,31 @@
+server:
+  port: 9090
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: patient-command-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/v1/patients/**
+                - Method=POST,PUT,DELETE
+
+            - id: patient-query-service
+              uri: http://localhost:8082
+              predicates:
+                - Path=/api/v1/patients/**
+                - Method=GET
+
+services:
+  command-service: http://localhost:8081
+  query-service: http://localhost:8082
+  notification-service: http://localhost:8083
+
+jwt:
+  secret: default-secret-key-change-in-production

@@ -1,0 +1,14 @@
+server:
+  port: 9092
+
+spring:
+  application:
+    name: api-gateway
+
+jwt:
+  secret: preprod-secret-key-for-preproduction-environment-only-change-in-production
+
+services:
+  command-service: http://preprod-command-service:8081
+  query-service: http://preprod-query-service:8082
+  notification-service: http://preprod-notification-service:8083

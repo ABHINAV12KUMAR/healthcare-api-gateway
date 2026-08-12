@@ -1,0 +1,14 @@
+server:
+  port: 9091
+
+spring:
+  application:
+    name: api-gateway
+
+jwt:
+  secret: stage-secret-key-for-staging-environment-only-change-in-production
+
+services:
+  command-service: http://stage-command-service:8081
+  query-service: http://stage-query-service:8082
+  notification-service: http://stage-notification-service:8083
