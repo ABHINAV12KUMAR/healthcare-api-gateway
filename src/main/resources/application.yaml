@@ -5,27 +5,93 @@ spring:
   application:
     name: api-gateway
 
-  cloud:
-    gateway:
-      server:
-        webflux:
-          routes:
-            - id: patient-command-service
-              uri: http://localhost:8081
-              predicates:
-                - Path=/api/v1/patients/**
-                - Method=POST,PUT,DELETE
-
-            - id: patient-query-service
-              uri: http://localhost:8082
-              predicates:
-                - Path=/api/v1/patients/**
-                - Method=GET
-
 services:
   command-service: http://localhost:8081
   query-service: http://localhost:8082
   notification-service: http://localhost:8083
+  doctor-service: http://localhost:8087
+  appointment-service: http://localhost:8084
+
+  spring:
+    cloud:
+      gateway:
+        routes:
+          - id: patient-command-service
+            uri: ${services.command-service}
+            predicates:
+              - Path=/api/v1/patients/**
+              - Method=POST,PUT,DELETE
+            filters:
+              - name: RequestRateLimiter
+                args:
+                  redis-rate-limiter.replenishRate: 10  # Requests per second
+                  redis-rate-limiter.burstCapacity: 20  # Maximum burst capacity
+                  redis-rate-limiter.requestedTokens: 1  # Tokens per request
+                  key-resolver: "#{@ipKeyResolver}"  # Key resolver bean name
+
+          - id: patient-query-service
+            uri: ${services.query-service}
+            predicates:
+              - Path=/api/v1/patients/**
+              - Method=GET
+            filters:
+              - name: RequestRateLimiter
+                args:
+                  redis-rate-limiter.replenishRate: 50  # Higher limit for read operations
+                  redis-rate-limiter.burstCapacity: 100
+                  redis-rate-limiter.requestedTokens: 1
+                  key-resolver: "#{@ipKeyResolver}"
+
+          - id: notification-service
+            uri: ${services.notification-service}
+            predicates:
+              - Path=/api/v1/notify/**
+            filters:
+              - name: RequestRateLimiter
+                args:
+                  redis-rate-limiter.replenishRate: 20
+                  redis-rate-limiter.burstCapacity: 40
+                  redis-rate-limiter.requestedTokens: 1
+                  key-resolver: "#{@ipKeyResolver}"
+
+          - id: doctor-service
+            uri: ${services.doctor-service}
+            predicates:
+              - Path=/api/v1/doctors/**
+            filters:
+              - name: RequestRateLimiter
+                args:
+                  redis-rate-limiter.replenishRate: 20
+                  redis-rate-limiter.burstCapacity: 40
+                  redis-rate-limiter.requestedTokens: 1
+                  key-resolver: "#{@ipKeyResolver}"
+
+          - id: appointment-service
+            uri: ${services.appointment-service}
+            predicates:
+              - Path=/api/v1/appointments/**
+            filters:
+              - name: RequestRateLimiter
+                args:
+                  redis-rate-limiter.replenishRate: 20
+                  redis-rate-limiter.burstCapacity: 40
+                  redis-rate-limiter.requestedTokens: 1
+                  key-resolver: "#{@ipKeyResolver}"
+
+    # Redis Configuration
+    data:
+      redis:
+        host: localhost
+        port: 6379
+        password: ${REDIS_PASSWORD}  # Use environment variable
+        database: 0
+        timeout: 3000ms
+        lettuce:
+          pool:
+            max-active: 8
+            max-idle: 8
+            min-idle: 0
+            max-wait: -1ms
 
 jwt:
   secret: default-secret-key-change-in-production

@@ -12,3 +12,5 @@ services:
   command-service: http://localhost:8081
   query-service: http://localhost:8082
   notification-service: http://localhost:8083
+  doctor-service: http://localhost:8087
+  appointment-service: http://localhost:8084
